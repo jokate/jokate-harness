@@ -214,7 +214,9 @@ DATE_TAG = re.compile(
     r"|\d{1,2}:\d{2}\s*(?:갱신|뒤|이후)")                                        # 16:34 뒤
 WORK_ID = re.compile(r"\btask_[0-9a-f]{6,}\b|\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b")  # 작업 · 커밋 번호
 FIVE_W = re.compile(r"^\|\s*누가\s*\|.*언제.*어디서.*무엇.*어떻게.*왜", re.M)  # 근거 육하원칙 표 머리줄
-WHY_SLOTS = ("문제", "버린 안", "대가", "뒤집는 조건")  # 추천 밑 결정 블록 (docs/READING.md)
+WHY_SLOTS = ("문제", "버린 안", "대가", "재검토 조건")  # 추천 밑 결정 블록 (docs/READING.md)
+WHY_OLD = {"재검토 조건": "뒤집는 조건"}  # 옛 문서에 남은 이름도 같은 칸으로 읽는다
+WHY_PAT = {s: f"(?:{s}|{WHY_OLD[s]})" if s in WHY_OLD else s for s in WHY_SLOTS}
 CHOICE_HEADS = ("선택지", "고를 것")  # 고를 것: 릴레이 GUIDE 의 결재 폼. 이 절이 있으면 추천 · 왜 · 근거 표를 본다
 RECOMMEND = re.compile(r"^\s*(?:#{1,6}\s*)?(?:[-*]\s*)?\**추천\**\s*(?:[:：]|[—–]\s)", re.M)
 # '언제' 칸에 문서를 쓰거나 검토한 때를 적은 줄("구조 검토 시점"). 코드가 불리는 때 · 확인한 날짜 · 커밋은 통과한다
@@ -338,7 +340,7 @@ def _decision_blocks(md):
 
 
 def _block_complete(block):
-    slots = all(re.search(rf"^\s*[-*]\s*\**{s}\**\s*:", block, re.M) for s in WHY_SLOTS)
+    slots = all(re.search(rf"^\s*[-*]\s*\**{WHY_PAT[s]}\**\s*:", block, re.M) for s in WHY_SLOTS)
     return slots and bool(FIVE_W.search(block))
 
 
@@ -382,7 +384,7 @@ def check(md, figs=None):
             "decisions_incomplete": sum(not _block_complete(b) for b in blocks),
             "five_w": bool(FIVE_W.search(md)) if choice else None,
             "recommend": bool(RECOMMEND.search(front)) if choice else None,
-            "why_slots": sum(bool(re.search(rf"^\s*[-*]\s*\**{s}\**\s*:", front, re.M)) for s in WHY_SLOTS)
+            "why_slots": sum(bool(re.search(rf"^\s*[-*]\s*\**{WHY_PAT[s]}\**\s*:", front, re.M)) for s in WHY_SLOTS)
             if choice else None}
 
 
@@ -653,8 +655,8 @@ def render(md, out, title, js_dir=None, full=False, src=None, project=None):
 QUESTION_HEADS = ("질문",)
 FORM_HIDES = CHOICE_HEADS + QUESTION_HEADS  # 폼이 카드로 보이는 절 — 실은 문서에서는 접힌 근거로 내린다
 OPTION = re.compile(r"^([A-Z])(?:안|[.)])?(?:\s*[:—–-]\s*|\s+|$)(.*)$")
-WHY_KEYS = {"문제": "problem", "버린 안": "dropped", "대가": "cost", "뒤집는 조건": "flip"}
-WHY_LINE = re.compile(r"^\s*[-*]\s*\**(문제|버린 안|대가|뒤집는 조건)\**\s*[:：]\s*(.+)$", re.M)
+WHY_KEYS = {"문제": "problem", "버린 안": "dropped", "대가": "cost", "재검토 조건": "flip", "뒤집는 조건": "flip"}
+WHY_LINE = re.compile(r"^\s*[-*]\s*\**(문제|버린 안|대가|재검토 조건|뒤집는 조건)\**\s*[:：]\s*(.+)$", re.M)
 DROPPED_BEFORE = re.compile(r"^\s*[-*]?\s*\**앞서 기각(?:한 안)?\**\s*[:：]\s*(.+)$", re.M)
 EMPTY_CELL = ("", "…", "...", "-", "—")
 

@@ -60,7 +60,7 @@ BLOCKED = {"selection": "선택지와 추천은 답에 글로 내고 멈춘다. 
            "diff": "사용자 확인 단계를 건너뛴다. 결과에 '구현 확인 안 받음 — 헤드리스 실행' 이라고 적는다.",
            "review": "문서 확인 단계를 건너뛴다. 결과에 '문서 확인 안 받음 — 헤드리스 실행' 이라고 적는다.",
            "ledger": "표만 보려면 `decide.py list` 를 쓴다."}
-WHY = (("problem", "문제"), ("dropped", "버린 안"), ("cost", "대가"), ("flip", "뒤집는 조건"))
+WHY = (("problem", "문제"), ("dropped", "버린 안"), ("cost", "대가"), ("flip", "재검토 조건"))
 
 
 # ── 폼 점검 ──────────────────────────────────────────────────────────────
@@ -114,7 +114,7 @@ def check_spec(spec):
         if not recommended:
             warns.append(f"질문 {i}: 추천이 없다")
         elif any(not (q.get("why") or {}).get(key) for key, _ in WHY):
-            warns.append(f"질문 {i}: 추천의 왜 네 칸(문제 · 버린 안 · 대가 · 뒤집는 조건)이 비었다")
+            warns.append(f"질문 {i}: 추천의 왜 네 칸(문제 · 버린 안 · 대가 · 재검토 조건)이 비었다")
         if len(q.get("checks") or []) > MAX_CHECKS:
             warns.append(f"질문 {i}: 체크 {len(q['checks'])}개 — {MAX_CHECKS}개 이하")
         if not _ids_ok([str(k.get("id") or "") for k in q.get("asks") or []]):
