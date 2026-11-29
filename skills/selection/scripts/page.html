@@ -170,8 +170,8 @@ function renderSelection() {
     paint();
     sec.append(opts);
     if ((q.dropped_before || []).length) sec.append(h("p", {class: "sub", style: "margin:10px 0 0"}, "앞서 기각한 안: " + q.dropped_before.join(" · ")));
-    if (q.why) sec.append(h("details", {class: "why"}, h("summary", {}, "추천의 왜 — 문제 · 버린 안 · 대가 · 뒤집는 조건"),
-      h("dl", {}, ...[["문제", q.why.problem], ...(q.why.dropped || []).map(d => ["버린 안", d]), ["대가", q.why.cost], ["뒤집는 조건", q.why.flip]]
+    if (q.why) sec.append(h("details", {class: "why"}, h("summary", {}, "추천의 왜 — 문제 · 버린 안 · 대가 · 재검토 조건"),
+      h("dl", {}, ...[["문제", q.why.problem], ...(q.why.dropped || []).map(d => ["버린 안", d]), ["대가", q.why.cost], ["재검토 조건", q.why.flip]]
         .filter(r => r[1]).flatMap(r => [h("dt", {}, r[0]), h("dd", {}, r[1])]))));
     if ((q.checks || []).length) {
       sec.append(h("h3", {}, "고르기 전에 볼 것"));

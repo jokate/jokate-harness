@@ -187,7 +187,7 @@ class ReadabilityTest(unittest.TestCase):
     def test_clean_doc_passes_with_five_w_table(self):
         md = ("# t\n\n## 한눈에\n- 피해 입구는 한 곳이다.\n\n## 선택지\n| A | 4곳 |\n\n추천: A. 고르는 것은 사용자.\n"
               "- 문제: 입구가 넷이면 판정 순서를 네 곳에서 맞춰야 한다.\n- 버린 안: B — 입구마다 순서가 달라진다.\n"
-              "- 대가: 입구 함수 하나가 커진다.\n- 뒤집는 조건: 판정 종류마다 순서가 달라야 하면 다시 본다.\n\n"
+              "- 대가: 입구 함수 하나가 커진다.\n- 재검토 조건: 판정 종류마다 순서가 달라야 하면 다시 본다.\n\n"
               "## 근거\n### 확인한 사실\n| 누가 | 언제 | 어디서 | 무엇을 | 어떻게 | 왜 | 확신 |\n|---|---|---|---|---|---|---|\n"
               "| 피격 판정 | 맞을 때 | YSPlaybackTask.cpp:604 | 피해 | AdmitHit 한 곳 | 입구가 넷이면 고칠 곳도 넷 | 확인 |\n"
               "- 근거 쪽 몰아 쓴 줄은 참고(가 · 나 · 다 · 라)\n")
@@ -199,6 +199,8 @@ class ReadabilityTest(unittest.TestCase):
         line, ok = render.report(render.check(no_why, [1]))
         self.assertFalse(ok)
         self.assertIn("추천의 왜 칸 3/4", line)
+        old = md.replace("- 재검토 조건:", "- 뒤집는 조건:")  # 이름을 바꾸기 전 문서
+        self.assertEqual(render.check(old, [1])["why_slots"], 4)
 
     def test_go_reul_geot_heading_is_checked_too(self):
         """'선택지' 를 GUIDE 폼의 '고를 것' 으로 바꾸고 추천을 지우면 검사를 피했다 (문서 시범 1차)."""
@@ -213,7 +215,7 @@ class ReadabilityTest(unittest.TestCase):
         self.assertIn("근거 육하원칙 표 없음", line)
         fixed = md.replace("\n## 근거", "\n추천: 나. 고르는 것은 사용자.\n- 문제: 끊긴 뒤에는 경로를 되돌릴 수 없다.\n"
                                       "- 버린 안: 가 — 끊기 전마다 확인하면 매 프레임 비용이 든다.\n- 대가: 남길 때 한 번 더 읽는다.\n"
-                                      "- 뒤집는 조건: 남기는 곳이 둘 이상이 되면 다시 본다.\n\n"
+                                      "- 재검토 조건: 남기는 곳이 둘 이상이 되면 다시 본다.\n\n"
                                       "| 누가 | 언제 | 어디서 | 무엇을 | 어떻게 | 왜 | 확신 |\n|---|---|---|---|---|---|---|\n"
                                       "| 연결 관리 | 끊길 때 | Link.cpp:40 | 경로 | 남길 때 확인 | 헛 끊김 | 확인 |\n\n## 근거")
         self.assertTrue(render.report(render.check(fixed))[1], render.report(render.check(fixed))[0])
@@ -238,7 +240,7 @@ class ReadabilityTest(unittest.TestCase):
     def test_each_decision_block_needs_why_and_five_w(self):
         """선택지 절 없이 '### 결정:' 블록만 써도 블록마다 왜 네 칸과 근거 표를 본다 (문서 시범 2차)."""
         good = ("### 결정: 입구는 한 곳이다\n- 문제: 넷이면 순서를 네 곳에서 맞춘다.\n- 버린 안: B — 순서가 갈린다.\n"
-                "- 대가: 함수 하나가 커진다.\n- 뒤집는 조건: 순서가 판정마다 달라야 하면.\n\n"
+                "- 대가: 함수 하나가 커진다.\n- 재검토 조건: 순서가 판정마다 달라야 하면.\n\n"
                 "| 누가 | 언제 | 어디서 | 무엇을 | 어떻게 | 왜 | 확신 |\n|---|---|---|---|---|---|---|\n"
                 "| 판정 | 맞을 때 | A.cpp:1 | 피해 | 한 곳 | 고칠 곳 | 확인 |\n")
         md = f"# t\n\n## 정한 것\n- 입구는 한 곳이다.\n\n## 입구\n{good}\n## 기록\n{good.replace('- 대가: 함수 하나가 커진다.' + chr(10), '')}"
@@ -444,7 +446,7 @@ FORM_DOC = """# 선입력 창 — 구조 조사
 - 문제: 창 길이를 바꾸면 세 곳을 고친다
 - 버린 안: A — 다음에 또 세 곳
 - 대가: 파일 하나가 는다
-- 뒤집는 조건: 창이 하나로 줄면
+- 재검토 조건: 창이 하나로 줄면
 - 앞서 기각: C. 전역 설정 — 엔진 설정과 겹친다
 
 ## 그림
@@ -489,6 +491,8 @@ class DocFormTest(unittest.TestCase):
         self.assertEqual(main["why"], {"problem": "창 길이를 바꾸면 세 곳을 고친다", "dropped": ["A — 다음에 또 세 곳"],
                                        "cost": "파일 하나가 는다", "flip": "창이 하나로 줄면"})
         self.assertEqual(main["dropped_before"], ["C. 전역 설정 — 엔진 설정과 겹친다"])
+        old, _ = render.doc_form(FORM_DOC.replace("- 재검토 조건:", "- 뒤집는 조건:"), "선입력 창")
+        self.assertEqual(old["questions"][0]["why"]["flip"], "창이 하나로 줄면")  # 이름을 바꾸기 전 문서
         self.assertEqual(main["asks"], [{"id": "a3", "text": "패드 입력도 같은 창을 쓰나"}])   # 갈래 없는 질문은 답 적는 칸
         self.assertEqual((extra["id"], extra["title"], extra["changes"]), ("q2", "창 길이는 테이블에서 읽나", "데이터 행"))
         self.assertEqual(extra["options"], [{"id": "1", "name": "예", "recommended": True, "summary": "기획이 고친다"},
